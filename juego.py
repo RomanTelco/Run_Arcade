@@ -15,6 +15,7 @@ from nivel import Nivel
 from misil import crear_imagen_misil, dibujar_misil
 import arte
 from menu import MenuPrincipal
+from hud import dibujar_hud
 
 #Fichero con las funciones principales del juego
 class Juego:
@@ -347,55 +348,55 @@ class Juego:
         
     def dibujar_interfaz(self):
         #Interfaz del usuario
+        dibujar_hud(self.pantalla, self.jugador, self.nivel, self.mundo, self.nivel_actual)
+        # #Panel superior
+        # panel = pygame.Surface((Ventana_ancho, 80), pygame.SRCALPHA)
+        # panel.fill((0,0,0,128))
+        # self.pantalla.blit(panel,(0,0))
         
-        #Panel superior
-        panel = pygame.Surface((Ventana_ancho, 80), pygame.SRCALPHA)
-        panel.fill((0,0,0,128))
-        self.pantalla.blit(panel,(0,0))
+        # #Vidas
+        # vidas_texto = self.fuente_pequeña.render(f"VIDAS: {self.jugador.vidas}", True, Colores['Barra_vida'])
+        # self.pantalla.blit(vidas_texto, (20,10))
         
-        #Vidas
-        vidas_texto = self.fuente_pequeña.render(f"VIDAS: {self.jugador.vidas}", True, Colores['Barra_vida'])
-        self.pantalla.blit(vidas_texto, (20,10))
+        # #Balas
+        # balas_texto = self.fuente_pequeña.render(f"BALAS: {self.jugador.balas}", True, Colores['Bala'])
+        # self.pantalla.blit(balas_texto, (20,45))
         
-        #Balas
-        balas_texto = self.fuente_pequeña.render(f"BALAS: {self.jugador.balas}", True, Colores['Bala'])
-        self.pantalla.blit(balas_texto, (20,45))
+        # #Misiles
+        # misiles_texto = self.fuente_pequeña.render(f"MISILES: {self.jugador.misiles}", True, (255,120,80))
+        # self.pantalla.blit(misiles_texto, (410,10))
         
-        #Misiles
-        misiles_texto = self.fuente_pequeña.render(f"MISILES: {self.jugador.misiles}", True, (255,120,80))
-        self.pantalla.blit(misiles_texto, (410,10))
+        # #Puntos
+        # puntos_texto = self.fuente_pequeña.render(f"PUNTOS: {self.jugador.puntuacion}", True, Colores['Texto'])
+        # self.pantalla.blit(puntos_texto, (200, 10))
         
-        #Puntos
-        puntos_texto = self.fuente_pequeña.render(f"PUNTOS: {self.jugador.puntuacion}", True, Colores['Texto'])
-        self.pantalla.blit(puntos_texto, (200, 10))
+        # #Monedas 
+        # monedas_texto = self.fuente_pequeña.render(f"MONEDAS: {self.jugador.monedas}", True, Colores['Moneda'])
+        # self.pantalla.blit(monedas_texto, (200, 45))
         
-        #Monedas 
-        monedas_texto = self.fuente_pequeña.render(f"MONEDAS: {self.jugador.monedas}", True, Colores['Moneda'])
-        self.pantalla.blit(monedas_texto, (200, 45))
+        # #Nivel
+        # nivel_nombre = Niveles[self.nivel_actual]['Nombre']
+        # nivel_texto = self.fuente_pequeña.render(f"NIVEL: {nivel_nombre}", True, Colores['Texto'])
+        # self.pantalla.blit(nivel_texto, (Ventana_ancho - 300, 10))
         
-        #Nivel
-        nivel_nombre = Niveles[self.nivel_actual]['Nombre']
-        nivel_texto = self.fuente_pequeña.render(f"NIVEL: {nivel_nombre}", True, Colores['Texto'])
-        self.pantalla.blit(nivel_texto, (Ventana_ancho - 300, 10))
+        # #Tiempo
+        # minutos = self.nivel.tiempo_restante // 60
+        # segundos = self.nivel.tiempo_restante % 60
+        # tiempo_texto = self.fuente_pequeña.render(f"TIEMPO: {minutos:02d}:{segundos:02d}", True, Colores['Texto'])
+        # self.pantalla.blit(tiempo_texto, (Ventana_ancho - 300, 45))
         
-        #Tiempo
-        minutos = self.nivel.tiempo_restante // 60
-        segundos = self.nivel.tiempo_restante % 60
-        tiempo_texto = self.fuente_pequeña.render(f"TIEMPO: {minutos:02d}:{segundos:02d}", True, Colores['Texto'])
-        self.pantalla.blit(tiempo_texto, (Ventana_ancho - 300, 45))
+        # #Barra de progreso
+        # barra_x = Ventana_ancho//2 - 100
+        # barra_y = 65
+        # barra_ancho = 200
+        # barra_alto = 10
         
-        #Barra de progreso
-        barra_x = Ventana_ancho//2 - 100
-        barra_y = 65
-        barra_ancho = 200
-        barra_alto = 10
+        # pygame.draw.rect(self.pantalla, (100,100,100), (barra_x, barra_y, barra_ancho, barra_alto), 2)
         
-        pygame.draw.rect(self.pantalla, (100,100,100), (barra_x, barra_y, barra_ancho, barra_alto), 2)
+        # relleno_ancho = int(barra_ancho * (self.mundo.progreso / 100))
+        # pygame.draw.rect(self.pantalla, Colores['Texto'], (barra_x, barra_y, relleno_ancho, barra_alto))
         
-        relleno_ancho = int(barra_ancho * (self.mundo.progreso / 100))
-        pygame.draw.rect(self.pantalla, Colores['Texto'], (barra_x, barra_y, relleno_ancho, barra_alto))
-        
-        pygame.draw.rect(self.pantalla, Colores['Texto'], (barra_x, barra_y, barra_ancho, barra_alto), 2)
+        # pygame.draw.rect(self.pantalla, Colores['Texto'], (barra_x, barra_y, barra_ancho, barra_alto), 2)
         
         
         
