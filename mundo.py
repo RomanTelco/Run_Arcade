@@ -10,6 +10,7 @@ import random
 import math
 import array
 from config import *
+from escenarios import Escenario
 
 #Sonido del viento en el nivel 1
 def crear_sonido_viento(duracion = 4.0, volumen = 0.02):
@@ -503,6 +504,7 @@ class Mundo:
         #Generacion de elementos iniciales
         self.generar_nubes()
         self.generar_decoraciones()
+        self.escenario = Escenario(nivel_numero)
         
         #Viento en el nivel 1
         self.viento = (nivel_numero == 1)
@@ -585,62 +587,64 @@ class Mundo:
                 if decoracion['tipo'] == 'arbusto':
                     decoracion['tamaño'] = random.randint(20, 40)
         
-        #Lluvia
-        if self.lluvia:
-            self.actualizar_lluvia()
+        # #Lluvia
+        # if self.lluvia:
+        #     self.actualizar_lluvia()
         
-        #Nieve
-        if self.nieve:
-            self.actualizar_nieve()
+        # #Nieve
+        # if self.nieve:
+        #     self.actualizar_nieve()
+        self.escenario.actualizar(self.velocidad)
             
     
     def dibujar(self,pantalla):
-        #Cielo
-        pantalla.fill(self.color_fondo)
+        self.escenario.dibujar(pantalla)
+        # #Cielo
+        # pantalla.fill(self.color_fondo)
         
-        #Nubes
-        for nube in self.nubes:
-            #Nube principal
-            pygame.draw.circle(pantalla, Colores['Nube'], (int(nube['x']), int(nube['y'])), nube['tamaño'])
-            #Nube lateral
-            pygame.draw.circle(pantalla, Colores['Nube'], (int(nube['x'] + nube['tamaño']*0.7),int(nube['y'] - nube['tamaño']*0.3)), nube['tamaño'] * 0.8)
-            pygame.draw.circle(pantalla, Colores['Nube'], (int(nube['x'] - nube['tamaño']*0.7),int(nube['y'] - nube['tamaño']*0.3)), nube['tamaño'] * 0.8)
+        # #Nubes
+        # for nube in self.nubes:
+        #     #Nube principal
+        #     pygame.draw.circle(pantalla, Colores['Nube'], (int(nube['x']), int(nube['y'])), nube['tamaño'])
+        #     #Nube lateral
+        #     pygame.draw.circle(pantalla, Colores['Nube'], (int(nube['x'] + nube['tamaño']*0.7),int(nube['y'] - nube['tamaño']*0.3)), nube['tamaño'] * 0.8)
+        #     pygame.draw.circle(pantalla, Colores['Nube'], (int(nube['x'] - nube['tamaño']*0.7),int(nube['y'] - nube['tamaño']*0.3)), nube['tamaño'] * 0.8)
             
-        #Montañas
-        for decoracion in self.decoraciones:
-            if decoracion['tipo'] == 'montaña':
-                puntos = [(decoracion['x'], decoracion['y'] + decoracion['alto']),(decoracion['x'] + decoracion['ancho']//2, decoracion['y']),(decoracion['x'] + decoracion['ancho'], decoracion['y'] + decoracion['alto'])]
-                pygame.draw.polygon(pantalla, decoracion['color'], puntos)
+        # #Montañas
+        # for decoracion in self.decoraciones:
+        #     if decoracion['tipo'] == 'montaña':
+        #         puntos = [(decoracion['x'], decoracion['y'] + decoracion['alto']),(decoracion['x'] + decoracion['ancho']//2, decoracion['y']),(decoracion['x'] + decoracion['ancho'], decoracion['y'] + decoracion['alto'])]
+        #         pygame.draw.polygon(pantalla, decoracion['color'], puntos)
         
-        #Suelo
-        pygame.draw.rect(pantalla, Colores['Suelo'], (0,self.suelo_y,Ventana_ancho,150))
+        # #Suelo
+        # pygame.draw.rect(pantalla, Colores['Suelo'], (0,self.suelo_y,Ventana_ancho,150))
         
-        #Hierba
-        pygame.draw.rect(pantalla, Colores['Hierba'], (0,self.suelo_y - 10, Ventana_ancho, 20))
+        # #Hierba
+        # pygame.draw.rect(pantalla, Colores['Hierba'], (0,self.suelo_y - 10, Ventana_ancho, 20))
         
-        #Linea del camino
-        for i in range(0,Ventana_ancho, 60):
-            if(i//60) % 2 == 0:
-                pygame.draw.rect(pantalla, Colores['Camino'], (i, self.suelo_y + 50, 40, 10))
+        # #Linea del camino
+        # for i in range(0,Ventana_ancho, 60):
+        #     if(i//60) % 2 == 0:
+        #         pygame.draw.rect(pantalla, Colores['Camino'], (i, self.suelo_y + 50, 40, 10))
                 
-        #Arbustos
-        for decoracion in self.decoraciones:
-            if decoracion['tipo'] == 'arbusto':
-                radio = decoracion['tamaño']
-                centro_x = decoracion['x']
-                centro_y = decoracion['y']
+        # #Arbustos
+        # for decoracion in self.decoraciones:
+        #     if decoracion['tipo'] == 'arbusto':
+        #         radio = decoracion['tamaño']
+        #         centro_x = decoracion['x']
+        #         centro_y = decoracion['y']
                 
-                pygame.draw.circle(pantalla,decoracion['color'], (centro_x, centro_y), radio)
-                pygame.draw.circle(pantalla,decoracion['color'], (centro_x + radio*0.7, centro_y - radio*0.5), radio*0.8)
-                pygame.draw.circle(pantalla,decoracion['color'], (centro_x - radio*0.7, centro_y - radio*0.5), radio*0.8)
+        #         pygame.draw.circle(pantalla,decoracion['color'], (centro_x, centro_y), radio)
+        #         pygame.draw.circle(pantalla,decoracion['color'], (centro_x + radio*0.7, centro_y - radio*0.5), radio*0.8)
+        #         pygame.draw.circle(pantalla,decoracion['color'], (centro_x - radio*0.7, centro_y - radio*0.5), radio*0.8)
                 
-        #LLuvia
-        if self.lluvia:
-            self.dibujar_lluvia(pantalla)
+        # #LLuvia
+        # if self.lluvia:
+        #     self.dibujar_lluvia(pantalla)
         
-        #Nieve
-        if self.nieve:
-            self.dibujar_nieve(pantalla)
+        # #Nieve
+        # if self.nieve:
+        #     self.dibujar_nieve(pantalla)
             
             
         
