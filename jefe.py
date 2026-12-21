@@ -47,7 +47,7 @@ def _envolver_cuerpo(funcion):
         if self.estado != 'muriendo' and self.furioso():
             pulso = 0.5 + 0.15 * math.sin(self.animacion * 0.15)
             arte.resplandor(pantalla, px + self.ancho / 2, py + self.alto / 2, max(self.ancho, self.alto) * 0.9, (255,50,40), pulso)
-        sprite, sox, soy = arte.crear_sprite(self.ancho, self.alto, dibujar, factor = 3, margen = MARGEN_SPRITE)
+        sprite, sox, soy = arte.crear_sprite(self.ancho, self.alto, dibujar, factor = 2, margen = MARGEN_SPRITE)
         pantalla.blit(sprite, (px - sox, py - soy))
     return nuevo
 

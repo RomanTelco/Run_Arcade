@@ -12,6 +12,7 @@ import math
 from config import *
 import arte
 from jefe import Jefe
+from jefes_arte import *
 
 
 class JefeCaballero(Jefe):

@@ -66,64 +66,105 @@ class Nivel:
         self.generar_oleada()
         
         
-    def generar_oleada(self):
-        #Generamos enemigos para el nivel
-        self.oleada_actual += 1
+    # def generar_oleada(self):
+    #     #Generamos enemigos para el nivel
+    #     self.oleada_actual += 1
         
-        #Calculo de cuantos enemigos se generan
-        total_restantes = sum(self.enemigos_restantes.values())
-        if total_restantes <= 0:
-            return
+    #     #Calculo de cuantos enemigos se generan
+    #     total_restantes = sum(self.enemigos_restantes.values())
+    #     if total_restantes <= 0:
+    #         return
         
-        #Numero de enemigos por oleada
-        num_enemigos = min(random.randint(2,5), total_restantes)
-        print(f"\n --- Oleada {self.oleada_actual} ---")
-        print(f"Generando {num_enemigos} enemigos")
+    #     #Numero de enemigos por oleada
+    #     num_enemigos = min(random.randint(2,5), total_restantes)
+    #     print(f"\n --- Oleada {self.oleada_actual} ---")
+    #     print(f"Generando {num_enemigos} enemigos")
         
-        for i in range(num_enemigos):
-            #Tipo de enemigo
-            tipos_disponibles = []
-            if self.enemigos_restantes['Bloque'] > 0:
-                tipos_disponibles.append('Bloque')
-            if self.enemigos_restantes['Andante'] > 0:
-                tipos_disponibles.append('Andante')
-            if self.enemigos_restantes['Volador'] > 0:
-                tipos_disponibles.append('Volador')
+    #     for i in range(num_enemigos):
+    #         #Tipo de enemigo
+    #         tipos_disponibles = []
+    #         if self.enemigos_restantes['Bloque'] > 0:
+    #             tipos_disponibles.append('Bloque')
+    #         if self.enemigos_restantes['Andante'] > 0:
+    #             tipos_disponibles.append('Andante')
+    #         if self.enemigos_restantes['Volador'] > 0:
+    #             tipos_disponibles.append('Volador')
                 
-            if not tipos_disponibles:
-                break
+    #         if not tipos_disponibles:
+    #             break
             
-            tipo = random.choice(tipos_disponibles)
+    #         tipo = random.choice(tipos_disponibles)
             
-            #Posiciones en los que aparecen los enemigos
-            if len(self.obstaculos) > 0:
-                #Aparicion despues del ultimo enemigo
-                ultimo_x = max([o.x for o in self.obstaculos])
-                x = ultimo_x + random.randint(300, 600)
-            else:
-                x = Ventana_ancho + random.randint(100, 300)
+    #         #Posiciones en los que aparecen los enemigos
+    #         if len(self.obstaculos) > 0:
+    #             #Aparicion despues del ultimo enemigo
+    #             ultimo_x = max([o.x for o in self.obstaculos])
+    #             x = ultimo_x + random.randint(300, 600)
+    #         else:
+    #             x = Ventana_ancho + random.randint(100, 300)
              
-            #Bloque    
+    #         #Bloque    
+    #         if tipo == 'Bloque':
+    #             if random.random() < 0.7:
+    #                 y = self.mundo.suelo_y - Enemigos['Bloque']['Alto']
+    #             else:
+    #                 y = random.randint(200, 500)
+            
+    #         elif tipo == 'Andante':
+    #             y = self.mundo.suelo_y - Enemigos['Andante']['Alto']
+            
+    #         #Volador
+    #         else:
+    #             y = random.randint(100, 400)
+                
+    #         #Se crea el enemigo
+    #         self.obstaculos.append(Obstaculo(tipo, x, y, self.numero + 1))
+    #         self.enemigos_restantes[tipo] -= 1
+    #         print(f" - {tipo} en posicion x = {x: .0f}")
+        
+    #     #Se muestran enemigos resatntes
+    #     print(f"Restantes: {self.enemigos_restantes}")
+    
+    def tipo_aleatorio(self):
+        #Tipo de enmigo se elige segun las proporciones de config.py
+        tipos = ['Bloque', 'Andante', 'Volador']
+        pesos = [self.config['Enemigos'][tipo] for tipo in tipos]
+        return random.choices(tipos, weights=pesos)[0]
+    
+    def generar_oleada(self):
+        #Generacion continua
+        if len(self.obstaculos) > 0:
+            ultimo_x = max([o.x for o in self.obstaculos])
+        else:
+            ultimo_x = None
+        
+        #Separacion de los enemigos
+        reduccion = 1 - 0.25 * (self.mundo.progreso / 100)
+        sep_min = int (300 * reduccion)
+        sep_max = int(600 * reduccion)
+        
+        #Se crean si hay mas sitio
+        while ultimo_x is None or ultimo_x + sep_max <= Ventana_ancho + 500:
+            tipo = self.tipo_aleatorio()
+            
+            if ultimo_x is None:
+                x = Ventana_ancho + random.randint(100, 300)
+            else:
+                x = ultimo_x + random.randint(sep_min, sep_max)
+            
             if tipo == 'Bloque':
                 if random.random() < 0.7:
                     y = self.mundo.suelo_y - Enemigos['Bloque']['Alto']
                 else:
                     y = random.randint(200, 500)
-            
             elif tipo == 'Andante':
                 y = self.mundo.suelo_y - Enemigos['Andante']['Alto']
-            
-            #Volador
             else:
                 y = random.randint(100, 400)
-                
-            #Se crea el enemigo
+            
             self.obstaculos.append(Obstaculo(tipo, x, y, self.numero + 1))
-            self.enemigos_restantes[tipo] -= 1
-            print(f" - {tipo} en posicion x = {x: .0f}")
-        
-        #Se muestran enemigos resatntes
-        print(f"Restantes: {self.enemigos_restantes}")
+            ultimo_x = x
+                    
     
     def generar_monedas(self):
         #Generamos monedas a utilizar en el juego
@@ -147,15 +188,19 @@ class Nivel:
         tiempo_transcurrido = (tiempo_actual - self.tiempo_inicio) // 1000
         self.tiempo_restante = max(0, self.tiempo_limite - tiempo_transcurrido)
         
-        #Generacion de nuevas oleadas
-        total_restantes = sum(self.enemigos_restantes.values())
-        if total_restantes > 0:
-            if tiempo_actual - self.ultimo_tiempo_generacion > self.tiempo_entre_generaciones:
-                self.generar_oleada()
-                self.ultimo_tiempo_generacion = tiempo_actual
-                #Reducimos tiempo entre oleadas durante el nivel
-                if self.tiempo_entre_generaciones > 800:
-                    self.tiempo_entre_generaciones -= 50
+        # #Generacion de nuevas oleadas
+        # total_restantes = sum(self.enemigos_restantes.values())
+        # if total_restantes > 0:
+        #     if tiempo_actual - self.ultimo_tiempo_generacion > self.tiempo_entre_generaciones:
+        #         self.generar_oleada()
+        #         self.ultimo_tiempo_generacion = tiempo_actual
+        #         #Reducimos tiempo entre oleadas durante el nivel
+        #         if self.tiempo_entre_generaciones > 800:
+        #             self.tiempo_entre_generaciones -= 50
+        
+        #Generacion continua de enemigos
+        if self.jefe is None and self.mundo.progreso < 100:
+            self.generar_oleada()
         
         #Actualizamos obstaculos
         for obstaculo in self.obstaculos[:]:

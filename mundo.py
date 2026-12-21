@@ -11,6 +11,7 @@ import math
 import array
 from config import *
 from escenarios import Escenario
+import threading
 
 #Sonido del viento en el nivel 1
 def crear_sonido_viento(duracion = 4.0, volumen = 0.02):
@@ -687,8 +688,30 @@ class Mundo:
     def dibujar_nieve(self, pantalla):
         for copo in self.copos:
             pygame.draw.circle(pantalla, (255,255,255), (int(copo['x']),int(copo['y'])), copo['radio'])
-            
+    
+    @staticmethod
+    def _cargar_en_segundo_plano(nombre, funcion):
+        #Los sonidos de ambiente se generan por codigo
+        if getattr(Mundo, '_cargando_' + nombre, False):
+            return
+        setattr(Mundo, '_cargando_' +  nombre, True)
+        
+        def trabajo():
+            try:
+                setattr(Mundo, 'sonido_' + nombre, funcion())
+            except Exception:
+                pass
+        threading.Thread(target = trabajo, daemon = True).start()
+    
+    def precargar_sonido(self):
+        #Se empieza a crear sonido del nivel durante la pantalla de preparacion
+        for activo, nombre, funcion in ((self.viento, 'viento', crear_sonido_viento), (self.lluvia, 'lluvia', crear_sonido_lluvia), (self.bosque, 'bosque', crear_sonido_bosque), (self.volcan, 'volcan', crear_sonido_volcan), (self.nieve, 'nieve', crear_sonido_nieve), (self.castillo, 'castillo', crear_sonido_castillo), (self.epico, 'epico', crear_sonido_epico)):
+            if activo and getattr(Mundo, 'sonido_' + nombre) is None:
+                Mundo._cargar_en_segundo_plano(nombre, funcion)
+        
+    
     def controlar_sonido_lluvia(self, jugando):
+        self.precargar_sonido()
         
         self.controlar_sonido_viento(jugando)
         self.controlar_sonido_bosque(jugando)
@@ -699,8 +722,10 @@ class Mundo:
         
         try:
             if self.lluvia and jugando:
+                # if Mundo.sonido_lluvia is None:
+                #     Mundo.sonido_lluvia = crear_sonido_lluvia()
                 if Mundo.sonido_lluvia is None:
-                    Mundo.sonido_lluvia = crear_sonido_lluvia()
+                    Mundo._cargar_en_segundo_plano('lluvia', crear_sonido_lluvia)
                 if Mundo.sonido_lluvia and (Mundo.canal_lluvia is None or not Mundo.canal_lluvia.get_busy()):
                     Mundo.canal_lluvia = Mundo.sonido_lluvia.play(loops = -1)
             elif Mundo.canal_lluvia is not None:
@@ -712,8 +737,10 @@ class Mundo:
     def controlar_sonido_viento(self, jugando):
         try:
             if self.viento and jugando:
+                # if Mundo.sonido_viento is None:
+                #     Mundo.sonido_viento = crear_sonido_viento()
                 if Mundo.sonido_viento is None:
-                    Mundo.sonido_viento = crear_sonido_viento()
+                    Mundo._cargar_en_segundo_plano('viento', crear_sonido_viento)
                 if Mundo.sonido_viento and (Mundo.canal_viento is None or not Mundo.canal_viento.get_busy()):
                     Mundo.canal_viento = Mundo.sonido_viento.play(loops = -1)
             elif Mundo.canal_viento is not None:
@@ -725,8 +752,10 @@ class Mundo:
     def controlar_sonido_bosque(self, jugando):
         try:
             if self.bosque and jugando:
+                # if Mundo.sonido_bosque is None:
+                #     Mundo.sonido_bosque = crear_sonido_bosque()
                 if Mundo.sonido_bosque is None:
-                    Mundo.sonido_bosque = crear_sonido_bosque()
+                    Mundo._cargar_en_segundo_plano('bosque', crear_sonido_bosque)
                 if Mundo.sonido_bosque and (Mundo.canal_bosque is None or not Mundo.canal_bosque.get_busy()):
                     Mundo.canal_bosque = Mundo.sonido_bosque.play(loops = -1)
             elif Mundo.canal_bosque is not None:
@@ -738,8 +767,10 @@ class Mundo:
     def controlar_sonido_volcan(self, jugando):
         try:
             if self.volcan and jugando:
+                # if Mundo.sonido_volcan is None:
+                #     Mundo.sonido_volcan = crear_sonido_volcan()
                 if Mundo.sonido_volcan is None:
-                    Mundo.sonido_volcan = crear_sonido_volcan()
+                    Mundo._cargar_en_segundo_plano('volcan', crear_sonido_volcan)
                 if Mundo.sonido_volcan and (Mundo.canal_volcan is None or not Mundo.canal_volcan.get_busy()):
                     Mundo.canal_volcan = Mundo.sonido_volcan.play(loops = -1)
             elif Mundo.canal_volcan is not None:
@@ -751,8 +782,10 @@ class Mundo:
     def controlar_sonido_nieve(self, jugando):
         try:
             if self.nieve and jugando:
+                # if Mundo.sonido_nieve is None:
+                #     Mundo.sonido_nieve = crear_sonido_nieve()
                 if Mundo.sonido_nieve is None:
-                    Mundo.sonido_nieve = crear_sonido_nieve()
+                    Mundo._cargar_en_segundo_plano('nieve', crear_sonido_nieve)
                 if Mundo.sonido_nieve and (Mundo.canal_nieve is None or not Mundo.canal_nieve.get_busy()):
                     Mundo.canal_nieve = Mundo.sonido_nieve.play(loops = -1)
             elif Mundo.canal_nieve is not None:
@@ -764,8 +797,10 @@ class Mundo:
     def controlar_sonido_castillo(self, jugando):
         try:
             if self.castillo and jugando:
+                # if Mundo.sonido_castillo is None:
+                #     Mundo.sonido_castillo = crear_sonido_castillo()
                 if Mundo.sonido_castillo is None:
-                    Mundo.sonido_castillo = crear_sonido_castillo()
+                    Mundo._cargar_en_segundo_plano('catillo', crear_sonido_castillo)
                 if Mundo.sonido_castillo and (Mundo.canal_castillo is None or not Mundo.canal_castillo.get_busy()):
                     Mundo.canal_castillo = Mundo.sonido_castillo.play(loops = -1)
             elif Mundo.canal_castillo is not None:
@@ -777,8 +812,10 @@ class Mundo:
     def controlar_sonido_epico(self, jugando):
         try:
             if self.epico and jugando:
+                # if Mundo.sonido_epico is None:
+                #     Mundo.sonido_epico = crear_sonido_epico()
                 if Mundo.sonido_epico is None:
-                    Mundo.sonido_epico = crear_sonido_epico()
+                    Mundo._cargar_en_segundo_plano('epico', crear_sonido_epico)
                 if Mundo.sonido_epico and (Mundo.canal_epico is None or not Mundo.canal_epico.get_busy()):
                     Mundo.canal_epico = Mundo.sonido_epico.play(loops = -1)
             elif Mundo.canal_epico is not None:

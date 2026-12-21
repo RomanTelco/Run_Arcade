@@ -12,6 +12,7 @@ import random
 import math
 from config import *
 from jefe import Jefe
+from jefes_arte import *
 
 class JefeReina(Jefe):
     def __init__(self, config_jefe, suelo_y):
