@@ -24,7 +24,7 @@ class Juego:
         pygame.font.init()
         
         #Ventana principal del juego
-        self.pantalla_real = pygame.display.set_mode((0,0), pygame.FULLSCREEN)
+        self.pantalla_real = pygame.display.set_mode((Ventana_ancho,Ventana_alto), pygame.SCALED | pygame.FULLSCREEN)
         self.ancho_real, self.alto_real = self.pantalla_real.get_size()
         self.pantalla = pygame.Surface((Ventana_ancho, Ventana_alto))
         pygame.display.set_caption("Run Arcade")
@@ -454,6 +454,11 @@ class Juego:
             self.reloj.tick(FPS)
             
     def presentar(self):
+        if(self.ancho_real, self.alto_real) == (Ventana_ancho, Ventana_alto):
+            self.pantalla_real.blit(self.pantalla, (0,0))
+            pygame.display.flip()
+            return
+        
         ratio_objetivo = Ventana_ancho / Ventana_alto
         ratio_pantalla = self.ancho_real / self.alto_real
         
