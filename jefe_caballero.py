@@ -187,7 +187,7 @@ class JefeCaballero(Jefe):
         y = self.suelo_y - self.alto
         def dibujar(s, ox, oy):
             self.dibujar_caballero(s, ox, oy, True, 'caminando')
-        sprite, sox, soy = arte.crear_sprite(self.ancho, self.alto, dibujar, factor = 3, margen = 80)
+        sprite, sox, soy = arte.crear_sprite(self.ancho, self.alto, dibujar, factor = 2, margen = 80)
         pantalla.blit(sprite, (int(x) - sox, int(y) - soy))
         
     def dibujar_caballero(self, pantalla, x, y, clon, fase):
@@ -196,60 +196,99 @@ class JefeCaballero(Jefe):
         
         if clon:
             armadura = (35,35,55)
-            oscuro = (20,20,35)
+            # oscuro = (20,20,35)
             ojo = (190,90,255)
             capa = (60,15,45)
             plumas = (90,30,70)
             espada = (120,120,150)
         else:
             armadura = (95,50,70) if furioso else (65,65,90)
-            oscuro = (35,25,45)
+            # oscuro = (35,25,45)
             ojo = (255,40,40)
             capa = (110,20,45)
             plumas = (170,20,40)
             espada = (205,205,225)
             if self.destello > 0 and self.destello % 4 < 2:
                 armadura = (255,255,255)
+                capa = (255,255,255)
+                plumas = (255,255,255)
+                espada = (255,255,255)
+        oscuro = osc(armadura, 0.55)
+        claro = cla(armadura, 1.4)
+        oro = (176, 140, 50)
         
         if furioso and not clon:
             pygame.draw.ellipse(pantalla, (200,40,60), (centro - 48, y - 8, 96, self.alto + 14), 2)
             
         #Capa
-        forma_capa = [(centro + 10, y + 42), (centro + 40, y + 50), (centro + 52, y + self.alto - 5), (centro + 20, y + self.alto - 12)]
-        pygame.draw.polygon(pantalla, capa, forma_capa)
+        forma_capa = [(centro + 6, y + 42), (centro + 34, y + 48), (centro + 54, y + self.alto - 4), (centro + 44, y + self.alto - 14), (centro + 36, y + self.alto), (centro + 26, y + self.alto - 12), (centro + 14, y + self.alto - 2), (centro + 8, y + self.alto - 16)]
+        pygame.draw.polygon(pantalla, osc(capa, 0.7), forma_capa)
+        pygame.draw.polygon(pantalla, capa, [(centro + 8, y + 46), (centro + 30, y + 52), (centro + 44, y + self.alto - 22), (centro + 12, y + self.alto - 22)])
         
         #Piernas
         paso = int(math.sin(self.animacion * 0.2) * 5) if fase in('caminando', 'volviendo', 'embistiendo') else 0
         for pierna_x, desvio in ((centro - 22, paso), (centro + 4, -paso)):
-            pygame.draw.rect(pantalla, armadura, (pierna_x + desvio, y + 85, 18, 35))
-            pygame.draw.rect(pantalla, oscuro, (pierna_x + desvio, y + 85, 18, 35), 3)
+            rect3d(pantalla, (pierna_x + desvio, y + 85, 18, 35), armadura, 3)
+            circulo3d(pantalla, (pierna_x + desvio + 9, y + 90), 8, claro)
+            rect3d(pantalla, (pierna_x + desvio -2, y + 112, 22, 8), oscuro, 2)
+            # pygame.draw.rect(pantalla, armadura, (pierna_x + desvio, y + 85, 18, 35))
+            # pygame.draw.rect(pantalla, oscuro, (pierna_x + desvio, y + 85, 18, 35), 3)
+        pygame.draw.polygon(pantalla, osc(capa, 0.85), [(centro + 24, y + 84), (centro + 18, y + 106), (centro, y + 98), (centro - 18, y + 106)])
         
-        #Torso y hombros
-        pygame.draw.rect(pantalla, armadura, (centro - 28, y + 40, 56, 50))
-        pygame.draw.rect(pantalla, oscuro, (centro - 28, y + 40, 56, 50), 3)
-        pygame.draw.line(pantalla, oscuro, (centro - 28, y + 75), (centro + 28, y + 75), 4)
+        rect3d(pantalla, (centro - 28, y + 40, 56, 50), armadura, 6)
+        pygame.draw.line(pantalla, claro, (centro, y + 44), (centro, y + 74), 3)
+        pygame.draw.line(pantalla, oscuro, (centro - 24, y + 48), (centro + 24, y + 72), 3)
+        rect3d(pantalla, (centro - 28, y + 76, 56, 9), oscuro, 2)
+        pygame.draw.circle(pantalla, oro, (centro, y + 80), 5)
+        # #Torso y hombros
+        # pygame.draw.rect(pantalla, armadura, (centro - 28, y + 40, 56, 50))
+        # pygame.draw.rect(pantalla, oscuro, (centro - 28, y + 40, 56, 50), 3)
+        # pygame.draw.line(pantalla, oscuro, (centro - 28, y + 75), (centro + 28, y + 75), 4)
         for hombro_x in (centro - 30, centro + 30):
-            pygame.draw.circle(pantalla, armadura, (hombro_x, y + 45), 12)
-            pygame.draw.circle(pantalla, oscuro, (hombro_x, y + 45), 12, 3)
+            pygame.draw.polygon(pantalla, oscuro, [(hombro_x - 6, y + 38), (hombro_x, y + 20), (hombro_x + 6, y + 38)])
+            circulo3d(pantalla, (hombro_x, y + 45), 13, armadura)
+            # pygame.draw.circle(pantalla, armadura, (hombro_x, y + 45), 12)
+            # pygame.draw.circle(pantalla, oscuro, (hombro_x, y + 45), 12, 3)
         
         #Casco
-        pygame.draw.ellipse(pantalla, armadura, (centro - 20, y, 40, 46))
-        pygame.draw.ellipse(pantalla, oscuro, (centro - 20, y, 40, 46), 3)
-        pygame.draw.rect(pantalla, ojo, (centro - 17, y + 20, 26, 7))
-        penacho = [(centro, y + 2), (centro + 22, y - 14), (centro + 30, y + 10), (centro + 8, y + 8)]
+        elipse3d(pantalla, (centro - 20, y, 40, 46), armadura)
+        pygame.draw.polygon(pantalla, oscuro, [(centro - 4, y - 2), (centro + 4, y - 14), (centro + 10, y + 6)])
+        pygame.draw.rect(pantalla, (10,6,16), (centro - 18, y + 18, 28, 11))
+        pygame.draw.rect(pantalla, ojo, (centro - 16, y + 20, 24, 6))
+        pygame.draw.line(pantalla, oscuro, (centro - 4, y + 30), (centro - 4, y + 44), 2)
+        pygame.draw.line(pantalla, oscuro, (centro - 12, y + 32), (centro - 12, y + 42), 2)
+        ondulacion = int(math.sin(self.animacion * 0.2) * 3)
+        
+        # pygame.draw.ellipse(pantalla, armadura, (centro - 20, y, 40, 46))
+        # pygame.draw.ellipse(pantalla, oscuro, (centro - 20, y, 40, 46), 3)
+        # pygame.draw.rect(pantalla, ojo, (centro - 17, y + 20, 26, 7))
+        penacho = [(centro, y + 2), (centro + 24, y - 16 + ondulacion), (centro + 36, y + 12), (centro + 8, y + 10)]
         pygame.draw.polygon(pantalla, plumas, penacho)
+        pygame.draw.polygon(pantalla, osc(plumas, 0.65), penacho, 2)
         
         #Espada
         mano = (centro - 30, y + 70)
         if fase == 'preparando':
             punta = (centro - 42, y - 35)
-            pygame.draw.circle(pantalla, (255,80,60), punta, 9)
+            # pygame.draw.circle(pantalla, (255,80,60), punta, 9)
         elif fase == 'embistiendo':
             punta = (centro - 100, y + 66)
         else:
             punta = (centro - 70, y + 50 + paso)
-        pygame.draw.line(pantalla, espada, mano, punta, 6)
-        pygame.draw.line(pantalla, (140,110,40), (mano[0] - 4, mano[1] -8), (mano[0] - 4, mano[1] + 8), 4)
+        dx, dy = punta[0] - mano[0], punta[1] - mano[1]
+        largo = max(1.0, math.hypot(dx, dy))
+        ux, uy = dx / largo, dy / largo
+        px, py = -uy, ux
+        hoja = [(mano[0] + px * 5, mano[1] + py * 5), punta, (mano[0] - px * 5, mano[1] - py * 5)]
+        pygame.draw.polygon(pantalla, osc(espada, 0.7), hoja)
+        pygame.draw.line(pantalla, espada, (mano[0] + ux * 8, mano[1] + uy * 8), (punta[0] - ux * 6, punta[1] - uy * 6), 4)
+        pygame.draw.line(pantalla, (255,255,255), (mano[0] + ux * 10, mano[1] + uy * 10),(punta[0] - ux * 10, punta[1] - uy * 10), 1)
+        pygame.draw.line(pantalla, oro, (mano[0] + px * 10, mano[1] + py * 10), (mano[0] - px * 10, mano[1] - py * 10), 4)
+        pygame.draw.line(pantalla, (80,50,40), mano, (mano[0] - ux * 14, mano[1] - uy * 14), 5)
+        pygame.draw.circle(pantalla, oro, (int(mano[0] - ux * 16), int(mano[1] - uy * 16)), 4)
+        if fase == 'preparando':
+            pygame.draw.circle(pantalla, (255,120,90), punta, 11)
+            pygame.draw.circle(pantalla, (255,80,60), punta, 7)
         
             
         

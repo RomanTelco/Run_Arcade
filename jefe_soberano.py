@@ -273,50 +273,100 @@ class JefeSoberano(Jefe):
             
         #Colores del cuerpo
         capa = (30,10,60)
+        capa_clara = (58,28,104)
         borde = (120,60, 200)
         if self.destello > 0 and self.destello % 4 < 2:
             capa = (255,255,255)
+            capa_clara = (255,255,255)
             borde = (255,255,255)
             
         #Ultima fase del jefe
         if self.numero_fase() >= 3:
             aura = int(math.sin(self.animacion * 0.3) * 4)
             pygame.draw.ellipse(pantalla, color, (centro - 85 - aura, y - 10 - aura, 170 + aura * 2, self.alto + 20 + aura * 2), 2)
-                
-        #Capa
-        forma_capa = [(centro - 55, y + 60),(centro + 55, y + 60), (centro + 70, y + self.alto), (centro + 30, y + self.alto - 25), (centro, y + self.alto), (centro - 30, y + self.alto - 25), (centro - 70, y + self.alto)]
+            pygame.draw.ellipse(pantalla, color, (centro - 52, y - 20, 104, 24), 3)
+        alto = self.alto
+        forma_capa = [(centro - 56, y + 60), (centro + 56, y + 60), (centro + 74, y + alto - 30), (centro + 62, y + alto), (centro + 44, y + alto - 26), (centro + 28, y + alto - 4), (centro + 10, y + alto - 28), (centro, y + alto), (centro - 10, y + alto - 28), (centro - 28, y + alto - 4), (centro - 44, y + alto - 26), (centro - 62, y + alto), (centro - 74, y + alto - 30)]
         pygame.draw.polygon(pantalla, capa, forma_capa)
+        interior = [(centro - 40, y + 70), (centro + 40, y + 70), (centro + 48, y + alto - 60), (centro, y + alto - 40), (centro - 48, y + alto - 60)]
+        pygame.draw.polygon(pantalla, capa_clara, interior)
         pygame.draw.polygon(pantalla, borde, forma_capa, 3)
+        for k in range(18):
+            sx = centro - 54 + (k * 37) % 108
+            sy = y + 80 + (k * 53) % (alto - 140)
+            if (self.animacion // 8 + k) % 3 != 0:
+                pygame.draw.rect(pantalla, color if k % 2 else (255,255,255), (sx, sy, 3, 3))
+            
+        for lado in (-1, 1):
+            pinchos = [(centro + lado * 34, y + 66), (centro + lado * 70, y + 48), (centro + lado * 60, y + 76), (centro + lado * 44, y + 80)]
+            pygame.draw.polygon(pantalla, osc(borde, 0.7), pinchos)
+            pygame.draw.polygon(pantalla, borde, pinchos, 3)
+            
+    
+            
+        # #Capa
+        # forma_capa = [(centro - 55, y + 60),(centro + 55, y + 60), (centro + 70, y + self.alto), (centro + 30, y + self.alto - 25), (centro, y + self.alto), (centro - 30, y + self.alto - 25), (centro - 70, y + self.alto)]
+        # pygame.draw.polygon(pantalla, capa, forma_capa)
+        # pygame.draw.polygon(pantalla, borde, forma_capa, 3)
             
         #Manos flotantes
         balanceo = int(math.sin(self.animacion * 0.08) * 8)
-        for mano_x, signo in ((centro - 85, 1), (centro + 85, -1)):
-            pygame.draw.circle(pantalla, capa, (mano_x, y + 95 + balanceo * signo), 14)
-            pygame.draw.circle(pantalla, color, (mano_x, y + 95 + balanceo * signo), 14, 3)
+        for mano_x, signo in ((centro - 88, 1), (centro + 88, -1)):
+            my = y + 95 + balanceo * signo
+            circulo3d(pantalla, (mano_x, my), 15, capa_clara)
+            pygame.draw.circle(pantalla, color, (mano_x, my), 15, 3)
+            pygame.draw.circle(pantalla, color, (mano_x, my), 22, 1)
+            for k in range(4):
+                a = self.animacion * 0.07 + k * 1.57
+                pygame.draw.circle(pantalla, color, (int(mano_x + math.cos(a) * 22), int(my + math.sin(a) * 22)), 2)
+            for d in (-1, 0, 1):
+                pygame.draw.line(pantalla, borde, (mano_x, my + 10), (mano_x + d * 6, my + 24), 3)
             
         #Nucleo del pecho
         pulso = int(math.sin(self.animacion * 0.025) * 3)
         nucleo = (255,255,255) if (self.fase_mov == 'aturdido' and self.animacion % 6 < 3) else color
-        pygame.draw.circle(pantalla, nucleo, (centro, y + 105), 20 + pulso)
-        pygame.draw.circle(pantalla, (255,255,255), (centro, y + 105), 9)
-            
-        #Cabeza con corona
-        pygame.draw.circle(pantalla, capa, (centro, y + 40), 34)
+        pygame.draw.circle(pantalla, osc(nucleo, 0.5), (centro, y + 105), 28 + pulso)
+        pygame.draw.circle(pantalla, nucleo, (centro, y + 105), 22 + pulso)
+        pygame.draw.circle(pantalla, (255,255,255), (centro, y + 105), 10)
+        pygame.draw.circle(pantalla, (255,255,255), (centro, y + 105), 28 + pulso, 2)
+        for k in range(3):
+            a = -self.animacion * 0.06 + k * 2.09
+            pygame.draw.circle(pantalla, (255,255,255), (int(centro + math.cos(a) * 34), int(y + 105 + math.sin(a) * 34)), 3)
+        
+        circulo3d(pantalla, (centro, y + 40), 34, capa_clara)
         pygame.draw.circle(pantalla, borde, (centro, y + 40), 34, 3)
-            
         for k in range(5):
             angulo = math.pi + k * math.pi / 4
             base_x = centro + math.cos(angulo) * 34
             base_y = y + 40 + math.sin(angulo) * 34
-            punta_x = centro + math.cos(angulo) * 52
-            punta_y = y + 40 + math.sin(angulo) * 52
+            punta_x = centro + math.cos(angulo) * 54
+            punta_y = y + 40 + math.sin(angulo) * 54
             pygame.draw.line(pantalla, color, (int(base_x), int(base_y)), (int(punta_x), int(punta_y)), 5)
+            pygame.draw.circle(pantalla, (255,255,255), (int(punta_x), int(punta_y)), 3)
+        pygame.draw.line(pantalla, borde, (centro - 12, y + 56), (centro + 12, y + 56), 3)
+        pygame.draw.line(pantalla, borde, (centro, y + 46), (centro, y + 56), 2)
+        for desvio in (-14, 14):
+            ojo_brillante(pantalla, (centro + desvio, y + 39), 7, color)
+            pygame.draw.line(pantalla, color, (centro + desvio, y + 47), (centro + desvio - desvio // 7, y + 62), 2)
+            
+            
+        # #Cabeza con corona
+        # pygame.draw.circle(pantalla, capa, (centro, y + 40), 34)
+        # pygame.draw.circle(pantalla, borde, (centro, y + 40), 34, 3)
+            
+        # for k in range(5):
+        #     angulo = math.pi + k * math.pi / 4
+        #     base_x = centro + math.cos(angulo) * 34
+        #     base_y = y + 40 + math.sin(angulo) * 34
+        #     punta_x = centro + math.cos(angulo) * 52
+        #     punta_y = y + 40 + math.sin(angulo) * 52
+        #     pygame.draw.line(pantalla, color, (int(base_x), int(base_y)), (int(punta_x), int(punta_y)), 5)
                 
-        #Ojos brillantes
-        pygame.draw.circle(pantalla, color, (centro - 14, y + 38), 8)
-        pygame.draw.circle(pantalla, color, (centro + 14, y + 38), 8)
-        pygame.draw.circle(pantalla, (255,255,255), (centro - 14, y + 38), 3)
-        pygame.draw.circle(pantalla, (255,255,255), (centro + 14, y + 38), 3)
+        # #Ojos brillantes
+        # pygame.draw.circle(pantalla, color, (centro - 14, y + 38), 8)
+        # pygame.draw.circle(pantalla, color, (centro + 14, y + 38), 8)
+        # pygame.draw.circle(pantalla, (255,255,255), (centro - 14, y + 38), 3)
+        # pygame.draw.circle(pantalla, (255,255,255), (centro + 14, y + 38), 3)
             
         #Orbes que giran alrededor
         for k in range(3):
