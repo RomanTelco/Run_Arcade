@@ -556,10 +556,10 @@ class Juego:
         pygame.draw.rect(self.pantalla, (255,255,255), (barra_x, barra_y, barra_ancho, barra_alto), 2)
         
         
-        #Corredor que avanza por la barra
-        salto = abs(math.sin(tiempo * 0.012)) * 14
-        corredor_x = barra_x + int(barra_ancho * progreso) - 10
-        pygame.draw.rect(self.pantalla, Colores['Jugador'], (corredor_x, barra_y - 36 - int(salto), 20, 32))
+        # #Corredor que avanza por la barra
+        # salto = abs(math.sin(tiempo * 0.012)) * 14
+        # corredor_x = barra_x + int(barra_ancho * progreso) - 10
+        # pygame.draw.rect(self.pantalla, Colores['Jugador'], (corredor_x, barra_y - 36 - int(salto), 20, 32))
         
         #Porcentaje y consejo
         porcentaje = self.fuente_pequeña.render(f"{int(progreso * 100)}%", True, Colores['Texto'])

@@ -230,7 +230,7 @@ class MenuPrincipal:
         pantalla.blit(panel, (Ventana_ancho // 2 - 280, 450))
         pygame.draw.rect(pantalla, (100,90,170), (Ventana_ancho // 2 - 280, 450, 560, 200), 3, border_radius=8)
         arte.texto_contorno(pantalla, self.f_texto, "CONTROLES", Ventana_ancho // 2, 458, (255,214,64), (20,8,30),2)
-        lineas = ["Moverse: flechas o A D", "Saltar: ESPACIO, W o flecha arriba (doble salto)", "Disparar: click izquierdo   Misil: click derecho", "Pausa: P    Volver al menu: ESC",]
+        lineas = ["Moverse: flechas o A o D / Stick izquierdo", "Saltar: ESPACIO / A, W o flecha arriba (doble salto)", "Disparar: click izquierdo / R2   Misil: click derecho / L2", "Pausa: P / Options    Volver al menu: ESC / Create",]
         for i, linea in enumerate(lineas):
             render = self.f_pequeña.render(linea, True, (225,225,245))
             pantalla.blit(render, (Ventana_ancho // 2 - render.get_width() // 2, 498 + i * 34))

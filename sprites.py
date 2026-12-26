@@ -295,6 +295,27 @@ def _sombra_enemigo(pantalla, o, factor_ancho, alpha):
     ancho = o.ancho * factor_ancho * max(0.35, 1 - distancia / 600)
     sombra_suelo(pantalla, o.x + o.ancho / 2, SUELO_Y, ancho, alpha * max(0.3, 1 - distancia / 500))
     
+def _barra_vida(pantalla, o):
+    if o.tipo == 'Bloque':
+        return
+    vida_max = Enemigos[o.tipo]['Vida']
+    if vida_max <= 1:
+        return
+    proporcion = max(0, min(1, o.vida / vida_max))
+    
+    ancho = max(24, int(o.ancho * 0.6))
+    alto = 4
+    x = int(o.x + o.ancho / 2 - ancho / 2)
+    y = int(o.y - 10)
+    
+    pygame.draw.rect(pantalla, (30,20,40), (x - 1, y - 1, ancho + 2, alto + 2), border_radius=2)
+    pygame.draw.rect(pantalla, (70,60,90), (x, y, ancho, alto))
+    
+    if proporcion > 0:
+        color = (255,80,80) if proporcion > 0.5 else (255,180,60) if proporcion > 0.25 else (255,60,60)
+        pygame.draw.rect(pantalla, color, (x, y, int(ancho * proporcion), alto))
+        pygame.draw.rect(pantalla, (200,200,220), (x, y, ancho, alto), 1)
+
 def dibujar_enemigo(pantalla, o):
     destello = o.daño_tiempo > 0 and o.daño_tiempo % 4 < 2
     f = o.animacion_frame % 4
@@ -314,6 +335,8 @@ def dibujar_enemigo(pantalla, o):
         sprite, ox, oy = sprite_cacheado(('volador', f, destello), o.ancho, o.alto, lambda s, x, y: _volador(s, x, y, o.ancho, o.alto, f), factor=2, margen=16, blanco= destello)
         pantalla.blit(sprite, (int(o.x) - ox, int(o.y) - oy))
         resplandor(pantalla, o.x + o.ancho / 2, o.y + o.alto + 6, 24, (255, 140,30), 0.6)
+    
+    _barra_vida(pantalla, o)
     
     
     

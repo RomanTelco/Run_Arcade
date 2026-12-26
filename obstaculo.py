@@ -252,11 +252,11 @@ class Obstaculo:
         #     propulsor_color = (255,100,0) if self.animacion_frame % 2 == 0 else(255,200,0)
         #     pygame.draw.circle(pantalla, propulsor_color, (self.x + self.ancho//2, self.y + self.alto), 8)
             
-        #Vida
-        if self.vida > 1 and self.vida < 999:
-            fuente = pygame.font.Font(None,20)
-            texto = fuente.render(str(self.vida), True, (255,255,255))
-            pantalla.blit(texto, (self.x + self.ancho//2 - 5, self.y - 15))
+        # #Vida
+        # if self.vida > 1 and self.vida < 999:
+        #     fuente = pygame.font.Font(None,20)
+        #     texto = fuente.render(str(self.vida), True, (255,255,255))
+        #     pantalla.blit(texto, (self.x + self.ancho//2 - 5, self.y - 15))
             
     def recibir_daño_bala(self,bala):
         if not self.activo:
