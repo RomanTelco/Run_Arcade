@@ -16,6 +16,7 @@ from misil import crear_imagen_misil, dibujar_misil
 import arte
 from menu import MenuPrincipal
 from hud import dibujar_hud
+from mando import Mando
 
 #Fichero con las funciones principales del juego
 class Juego:
@@ -51,6 +52,7 @@ class Juego:
         self.fuente_pequeña = pygame.font.Font(None, 36)
         self.fuente_muy_pequeña = pygame.font.Font(None, 24)
         self.menu = MenuPrincipal()
+        self.mando = Mando()
         
         #Posicion del raton
         self.mouse_pos = (Ventana_ancho//2, Ventana_alto//2)
@@ -78,6 +80,9 @@ class Juego:
         #Renovar en pantalla el numero de balas
         self.balas = []
         
+        if hasattr(self, 'mando') and self.mando:
+            self.mando.reiniciar_mira()
+        
         if mostrar_preparacion:
             self.mensaje_preparacion = Niveles[self.nivel_actual]['Nombre']
             self.estado = 'Preparando Nivel'
@@ -90,11 +95,16 @@ class Juego:
         #Eventos del juego
         mouse_click = False
         self.click_derecho = False
+        self.mando.actualizar()
+        self.mando.publicar_teclas(self.estado, self.menu.pantalla_actual == 'principal')
         
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+            
+            if evento.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
+                self.mando.usar_raton()
                 
             if evento.type == pygame.MOUSEMOTION:
                 self.mouse_pos = self.convertir_coordenadas_raton(evento.pos)
@@ -132,6 +142,12 @@ class Juego:
                     elif evento.key == pygame.K_ESCAPE:
                         self.estado = 'MENU'
                 
+                elif self.estado == 'PAUSA':
+                    if evento.key == pygame.K_p:
+                        self.estado = 'JUGANDO'
+                    elif evento.key == pygame.K_ESCAPE:
+                        self.estado = 'MENU'
+                
                 #Juego completado o GAME OVER
                 elif self.estado in ['GAME OVER', 'COMPLETADO']:
                     if evento.key == pygame.K_r:
@@ -155,6 +171,11 @@ class Juego:
             if evento.type == pygame.MOUSEBUTTONUP and self.estado == 'JUGANDO':
                 if evento.button == 1:
                     mouse_click = False
+        if self.estado == 'JUGANDO' and self.mando.modo_mando:
+            if self.mando.pulsado.get('disparar'):
+                mouse_click = True
+            if self.mando.pulsado.get('misil'):
+                self.click_derecho = True
             
         return mouse_click
     
@@ -170,7 +191,10 @@ class Juego:
             return
         
         #Obtencion de las teclas presionadas
-        teclas = pygame.key.get_pressed()
+        # teclas = pygame.key.get_pressed()
+        teclas = self.mando.combinar(pygame.key.get_pressed())
+        if self.mando.modo_mando:
+            self.mouse_pos = self.mando.punto_de_mira(self.jugador)
         
         #Actualizacion del jugador y obtancion de nuevas balas
         nuevas_balas = self.jugador.actualizar(teclas, mouse_click, self.mouse_pos, self.click_derecho)
@@ -341,6 +365,8 @@ class Juego:
             
         #Jugador
         self.jugador.dibujar(self.pantalla)
+        # if self.mando.modo_mando and self.estado == 'JUGANDO':
+        #     self.mando.dibujar_mira(self.pantalla, self.mouse_pos)
         
         #Interfaz
         self.dibujar_interfaz()
